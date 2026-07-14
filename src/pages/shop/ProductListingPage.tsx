@@ -1,30 +1,54 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { SlidersHorizontal, LayoutGrid, List } from 'lucide-react';
 import ProductCard from '../../components/product/ProductCard';
+import { supabase } from '../../lib/supabase';
+import type { Database } from '../../lib/types';
 
-// Mock data for Phase 2 UI development
-const mockProducts: any[] = Array.from({ length: 12 }).map((_, i) => ({
-  id: `prod-${i}`,
-  name: `Signature Furniture Piece ${i + 1}`,
-  slug: `signature-piece-${i + 1}`,
-  description: 'A beautiful piece of furniture for your home.',
-  base_price: 25000 + (i * 5000),
-  sale_price: i % 3 === 0 ? 19000 + (i * 4000) : null,
-  is_on_sale: i % 3 === 0,
-  is_new_arrival: i % 4 === 0,
-  is_featured: i % 5 === 0,
-  material: 'Oak Wood',
-  attributes: {},
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
-}));
+type Product = Database['public']['Tables']['products']['Row'];
 
 export default function ProductListingPage() {
   const { roomSlug, typeSlug, subSlug } = useParams();
   const parentSlug = roomSlug || typeSlug;
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchProducts() {
+      setIsLoading(true);
+      const targetSlug = subSlug || parentSlug;
+      if (!targetSlug) return;
+      
+      const { data: catData } = await (supabase as any).from('categories').select('id').eq('slug', targetSlug).single();
+      
+      if (catData) {
+        const { data: prodData } = await (supabase as any)
+          .from('product_categories')
+          .select('product_id')
+          .eq('category_id', catData.id);
+          
+        if (prodData && prodData.length > 0) {
+          const productIds = prodData.map((pd: any) => pd.product_id);
+          const { data: finalProducts } = await supabase
+            .from('products')
+            .select('*')
+            .in('id', productIds)
+            .eq('status', 'active');
+            
+          setProducts(finalProducts || []);
+        } else {
+          setProducts([]);
+        }
+      } else {
+        setProducts([]);
+      }
+      setIsLoading(false);
+    }
+    
+    fetchProducts();
+  }, [subSlug, parentSlug]);
 
   return (
     <div className="container-page py-8 lg:py-12">
@@ -49,7 +73,7 @@ export default function ProductListingPage() {
 
         <div className="flex items-center gap-6">
           <div className="hidden sm:flex items-center gap-2 text-sm" style={{ color: 'var(--color-ink-muted)' }}>
-            <span className="font-semibold" style={{ color: 'var(--color-ink)' }}>{mockProducts.length}</span> Results
+            <span className="font-semibold" style={{ color: 'var(--color-ink)' }}>{products.length}</span> Results
           </div>
           
           <div className="flex items-center gap-2 border-l pl-6" style={{ borderColor: 'var(--color-border-light)' }}>
@@ -128,16 +152,26 @@ export default function ProductListingPage() {
 
         {/* Product Grid */}
         <div className="flex-1">
-          <div className={`grid gap-x-6 gap-y-10 ${viewMode === 'grid' ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2'}`}>
-            {mockProducts.map((product, index) => (
-              <div key={product.id} className={
-                // Create some masonry-like variable sizing for grid view
-                viewMode === 'grid' && index % 7 === 0 ? 'md:col-span-2 md:row-span-2' : ''
-              }>
-                <ProductCard product={product} />
-              </div>
-            ))}
-          </div>
+          {isLoading ? (
+            <div className="flex items-center justify-center h-64">
+              <p style={{ color: 'var(--color-ink-muted)' }}>Loading products...</p>
+            </div>
+          ) : products.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-64 text-center">
+              <p className="text-lg font-medium" style={{ color: 'var(--color-ink)' }}>No products found.</p>
+              <p className="text-sm mt-2" style={{ color: 'var(--color-ink-muted)' }}>Try adjusting your filters or checking a different category.</p>
+            </div>
+          ) : (
+            <div className={`grid gap-x-6 gap-y-10 ${viewMode === 'grid' ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2'}`}>
+              {products.map((product, index) => (
+                <div key={product.id} className={
+                  viewMode === 'grid' && index % 7 === 0 ? 'md:col-span-2 md:row-span-2' : ''
+                }>
+                  <ProductCard product={product} />
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* Pagination */}
           <div className="mt-16 flex justify-center border-t pt-8" style={{ borderColor: 'var(--color-border-light)' }}>

@@ -1,26 +1,29 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { LayoutGrid, List } from 'lucide-react';
 import ProductCard from '../../components/product/ProductCard';
+import { supabase } from '../../lib/supabase';
+import type { Database } from '../../lib/types';
 
-// Mock data
-const mockProducts: any[] = Array.from({ length: 8 }).map((_, i) => ({
-  id: `sale-${i}`,
-  name: `Discounted Piece ${i + 1}`,
-  slug: `discounted-piece-${i + 1}`,
-  description: 'Great deals on quality furniture.',
-  base_price: 45000 + (i * 2000),
-  sale_price: 35000 + (i * 1500),
-  is_on_sale: true,
-  is_new_arrival: false,
-  is_featured: false,
-  material: 'Oak',
-  attributes: {},
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
-}));
+type Product = Database['public']['Tables']['products']['Row'];
 
 export default function Sale() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchProducts() {
+      setIsLoading(true);
+      const { data } = await supabase
+        .from('products')
+        .select('*')
+        .not('sale_price', 'is', null)
+        .eq('status', 'active');
+      setProducts(data || []);
+      setIsLoading(false);
+    }
+    fetchProducts();
+  }, []);
 
   return (
     <div className="container-page py-8 lg:py-12">
@@ -33,7 +36,7 @@ export default function Sale() {
 
       <div className="mb-8 flex items-center justify-between border-y py-4" style={{ borderColor: 'var(--color-border-light)' }}>
         <div className="text-sm font-semibold" style={{ color: 'var(--color-ink)' }}>
-          {mockProducts.length} Products
+          {products.length} Products
         </div>
         
         <div className="flex items-center gap-2 border-l pl-6" style={{ borderColor: 'var(--color-border-light)' }}>
@@ -54,11 +57,22 @@ export default function Sale() {
         </div>
       </div>
 
-      <div className={`grid gap-x-6 gap-y-10 ${viewMode === 'grid' ? 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4' : 'grid-cols-1 md:grid-cols-2'}`}>
-        {mockProducts.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="py-24 text-center font-medium" style={{ color: 'var(--color-ink-muted)' }}>
+          Loading sale items...
+        </div>
+      ) : products.length > 0 ? (
+        <div className={`grid gap-x-6 gap-y-10 ${viewMode === 'grid' ? 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4' : 'grid-cols-1 md:grid-cols-2'}`}>
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      ) : (
+        <div className="py-24 text-center">
+          <p className="text-lg font-medium" style={{ color: 'var(--color-ink)' }}>No items on sale.</p>
+          <p className="text-sm mt-2" style={{ color: 'var(--color-ink-muted)' }}>Check back later for great deals.</p>
+        </div>
+      )}
     </div>
   );
 }
