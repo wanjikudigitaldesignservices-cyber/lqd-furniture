@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────
+   Design Tokens — Section 10
+   Grounded in furniture's material world:
+   joinery, grain, hardware.
+   ────────────────────────────────────────────── */
+
+@theme {
+  /* Palette */
+  --color-bg: #EAE3D6;
+  --color-surface: #F4EFE6;
+  --color-ink: #2B2119;
+  --color-ink-muted: #6B5D50;
+  --color-ink-faint: #9A8E82;
+  --color-accent: #A9803F;
+  --color-accent-hover: #C4963F;
+  --color-accent-deep: #47563F;
+  --color-accent-deep-hover: #5A6D4F;
+  --color-sale: #9C4A3C;
+  --color-sale-bg: #F5E6E3;
+  --color-border: #D4CBB8;
+  --color-border-light: #E2DCD0;
+  --color-success: #47563F;
+  --color-error: #9C4A3C;
+  --color-warning: #A9803F;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(43, 33, 25, 0.06);
+  --shadow-md: 0 4px 12px rgba(43, 33, 25, 0.08);
+  --shadow-lg: 0 8px 24px rgba(43, 33, 25, 0.12);
+  --shadow-xl: 0 16px 48px rgba(43, 33, 25, 0.16);
+
+  /* Border radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 150ms var(--ease-out-expo);
+  --transition-base: 250ms var(--ease-out-expo);
+  --transition-slow: 400ms var(--ease-out-expo);
+}
+
+/* ──────────────────────────────────────────────
+   Typography — Google Fonts loaded in index.html
+   Fraunces: Display (H1, H2)
+   Work Sans: Body, UI
+   IBM Plex Mono: SKU, dimensions, prices in spec tables
+   ────────────────────────────────────────────── */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Work Sans', system-ui, -apple-system, sans-serif;
+    color: var(--color-ink);
+    background-color: var(--color-bg);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+
+  h1, h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 450;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  h3, h4, h5, h6 {
+    font-family: 'Work Sans', system-ui, sans-serif;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  h3 {
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  a:hover {
+    color: var(--color-accent-hover);
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-surface);
+  }
+
+  /* Mono class for spec tables, SKUs, prices */
+  .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+}
+
+/* ──────────────────────────────────────────────
+   Scrollbar styling
+   ────────────────────────────────────────────── */
+
+@layer base {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: var(--radius-full);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-ink-muted);
+  }
+}
+
+/* ──────────────────────────────────────────────
+   Focus styles (accessible)
+   ────────────────────────────────────────────── */
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+}
+
+/* ──────────────────────────────────────────────
+   Utility classes
+   ────────────────────────────────────────────── */
+
+@layer utilities {
+  .container-page {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Sale badge */
+  .badge-sale {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-sale);
+    background-color: var(--color-sale-bg);
+    border-radius: var(--radius-full);
+  }
+
+  /* New badge */
+  .badge-new {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-accent-deep);
+    background-color: rgba(71, 86, 63, 0.1);
+    border-radius: var(--radius-full);
+  }
+
+  /* Glass card */
+  .card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--transition-base), transform var(--transition-base);
+  }
+
+  .card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  /* Price display */
+  .price {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .price-sale {
+    color: var(--color-sale);
+  }
+
+  .price-original {
+    color: var(--color-ink-faint);
+    text-decoration: line-through;
+  }
+}
